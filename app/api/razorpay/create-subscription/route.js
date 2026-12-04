@@ -1,43 +1,74 @@
 import { NextResponse } from "next/server";
-import Razorpay from "razorpay";
-
-const razorpay = new Razorpay({
-  key_id: process.env.RAZORPAY_KEY_ID,
-  key_secret: process.env.RAZORPAY_KEY_SECRET,
-});
+import { getRazorpayPlanId, PLANS } from "@/lib/plans";
 
 export async function POST(req) {
   try {
-    const body = await req.json().catch(() => ({}));
-    const planId =
-      body.planId || process.env.RAZORPAY_PLAN_ID || "plan_U78Mqusmw9r6jJ";
-    const userId = body.userId || null;
+    const body = await req.json();
+    const { planKey, userId, userEmail } = body;
 
-    if (!userId) {
+    if (!planKey || !PLANS[planKey]) {
       return NextResponse.json(
-        { error: "User ID is required to create subscription" },
+        { error: "Invalid plan selected" },
         { status: 400 }
       );
     }
 
-    const subscription = await razorpay.subscriptions.create({
-      plan_id: planId,
-      total_count: 12,
-      quantity: 1,
-      customer_notify: 1,
-      notes: {
-        userId: userId,
+    if (
+      PLANS[planKey].internationalOnly &&
+      process.env.NEXT_PUBLIC_ENABLE_USD !== "true"
+    ) {
+      return NextResponse.json(
+        { error: "International USD plan is currently unavailable" },
+        { status: 400 }
+      );
+    }
+
+    const planId = getRazorpayPlanId(planKey);
+    const keyId = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
+    const keySecret = process.env.RAZORPAY_KEY_SECRET;
+    const basicAuth = Buffer.from(`${keyId}:${keySecret}`).toString("base64");
+
+    const rzRes = await fetch("https://api.razorpay.com/v1/subscriptions", {
+      method: "POST",
+      headers: {
+        Authorization: `Basic ${basicAuth}`,
+        "Content-Type": "application/json",
       },
+      body: JSON.stringify({
+        plan_id: planId,
+        total_count: 120,
+        quantity: 1,
+        customer_notify: 1,
+        notes: {
+          user_id: userId,
+          user_email: userEmail || "",
+          plan_key: planKey,
+        },
+      }),
     });
+
+    const subscription = await rzRes.json();
+
+    if (!rzRes.ok) {
+      return NextResponse.json(
+        {
+          error:
+            subscription?.error?.description || "Failed to create subscription",
+        },
+        { status: rzRes.status }
+      );
+    }
 
     return NextResponse.json({
       subscriptionId: subscription.id,
-      status: subscription.status,
+      planKey,
+      amount: PLANS[planKey].amount,
+      currency: PLANS[planKey].currency,
+      keyId,
     });
-  } catch (error) {
-    console.error("Error creating subscription:", error);
+  } catch (err) {
     return NextResponse.json(
-      { error: "Failed to create Razorpay subscription" },
+      { error: err?.message || "Internal server error" },
       { status: 500 }
     );
   }
