@@ -17,13 +17,12 @@ function loadRazorpayScript() {
 }
 
 export default function SubscribeButton({ userId, userEmail }) {
-  const usdEnabled = process.env.NEXT_PUBLIC_ENABLE_USD === "true";
   const [currency, setCurrency] = useState("INR");
   const [selectedPlanKey, setSelectedPlanKey] = useState("monthly_inr");
   const [loading, setLoading] = useState(false);
 
   const planKeys =
-    currency === "USD" && usdEnabled
+    currency === "USD"
       ? ["monthly_usd"]
       : ["weekly_inr", "15d_inr", "monthly_inr"];
 
@@ -57,7 +56,6 @@ export default function SubscribeButton({ userId, userEmail }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           planKey: activePlan.key,
-          planId: activePlan.planId,
           userId,
           userEmail,
         }),
@@ -80,7 +78,7 @@ export default function SubscribeButton({ userId, userEmail }) {
           alert("Subscription payment successful!");
         },
         theme: {
-          color: "#0055cc",
+          color: "#0044aa",
         },
       };
 
@@ -95,51 +93,50 @@ export default function SubscribeButton({ userId, userEmail }) {
   };
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 10, width: "100%" }}>
-      {usdEnabled && (
-        <div style={{ display: "flex", gap: 8 }}>
-          <button
-            type="button"
-            onClick={() => handleCurrencyToggle("INR")}
-            style={{
-              padding: "5px 10px",
-              borderRadius: 6,
-              border: "1px solid #cbd5e1",
-              background: currency === "INR" ? "#0f172a" : "#ffffff",
-              color: currency === "INR" ? "#ffffff" : "#0f172a",
-              fontSize: 12,
-              cursor: "pointer",
-            }}
-          >
-            INR (₹)
-          </button>
-          <button
-            type="button"
-            onClick={() => handleCurrencyToggle("USD")}
-            style={{
-              padding: "5px 10px",
-              borderRadius: 6,
-              border: "1px solid #cbd5e1",
-              background: currency === "USD" ? "#0f172a" : "#ffffff",
-              color: currency === "USD" ? "#ffffff" : "#0f172a",
-              fontSize: 12,
-              cursor: "pointer",
-            }}
-          >
-            USD ($)
-          </button>
-        </div>
-      )}
+    <div style={{ display: "flex", flexDirection: "column", gap: 12, width: "100%" }}>
+      {/* INR / USD Buttons */}
+      <div style={{ display: "flex", justifyContent: "center", gap: 8 }}>
+        <button
+          type="button"
+          onClick={() => handleCurrencyToggle("INR")}
+          style={{
+            padding: "6px 14px",
+            borderRadius: 6,
+            border: "1px solid #0044aa",
+            background: "#0044aa",
+            color: "#ffffff",
+            fontSize: 12,
+            fontWeight: 600,
+            cursor: "pointer",
+            opacity: currency === "INR" ? 1 : 0.75,
+          }}
+        >
+          INR (₹)
+        </button>
+        <button
+          type="button"
+          onClick={() => handleCurrencyToggle("USD")}
+          style={{
+            padding: "6px 14px",
+            borderRadius: 6,
+            border: "1px solid #0044aa",
+            background: "#0044aa",
+            color: "#ffffff",
+            fontSize: 12,
+            fontWeight: 600,
+            cursor: "pointer",
+            opacity: currency === "USD" ? 1 : 0.75,
+          }}
+        >
+          USD ($)
+        </button>
+      </div>
 
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(110px, 1fr))",
-          gap: 8,
-        }}
-      >
+      {/* Vertical Plan Cards Stack */}
+      <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         {planKeys.map((key) => {
           const plan = PLANS[key];
+          if (!plan) return null;
           const isSelected = activePlan.key === key;
           return (
             <button
@@ -147,20 +144,21 @@ export default function SubscribeButton({ userId, userEmail }) {
               type="button"
               onClick={() => setSelectedPlanKey(key)}
               style={{
-                padding: "8px 10px",
-                borderRadius: 6,
-                textAlign: "left",
+                padding: "12px 14px",
+                borderRadius: 8,
+                textAlign: "center",
                 cursor: "pointer",
-                border: isSelected ? "1.5px solid #0055cc" : "1px solid #cbd5e1",
+                border: isSelected ? "1.5px solid #0044aa" : "1px solid #cbd5e1",
                 background: isSelected ? "#f0f6ff" : "#ffffff",
                 color: "#0f172a",
+                width: "100%",
               }}
             >
-              <div style={{ fontSize: 13, fontWeight: 600 }}>{plan.label}</div>
-              <div style={{ fontSize: 11, color: "#64748b" }}>
+              <div style={{ fontSize: 14, fontWeight: 700 }}>{plan.label}</div>
+              <div style={{ fontSize: 12, color: "#64748b", marginTop: 2 }}>
                 {plan.intervalLabel}
               </div>
-              <div style={{ fontSize: 14, fontWeight: 700, marginTop: 4 }}>
+              <div style={{ fontSize: 15, fontWeight: 700, marginTop: 4 }}>
                 {plan.symbol}
                 {plan.amount}
               </div>
@@ -169,18 +167,20 @@ export default function SubscribeButton({ userId, userEmail }) {
         })}
       </div>
 
+      {/* Upgrade Button */}
       <button
         type="button"
         onClick={handleSubscribe}
         disabled={loading}
         style={{
-          padding: "8px 14px",
+          padding: "10px 14px",
           cursor: loading ? "not-allowed" : "pointer",
-          borderRadius: 6,
+          borderRadius: 8,
           border: "1px solid #b8d4ff",
           background: "#e8f1ff",
           color: "#0044aa",
-          fontWeight: 500,
+          fontWeight: 600,
+          fontSize: 13,
           opacity: loading ? 0.65 : 1,
         }}
       >

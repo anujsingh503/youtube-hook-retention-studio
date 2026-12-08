@@ -73,153 +73,226 @@ export default function DashboardPage() {
   }
 
   return (
-    <main style={{ maxWidth: 820, margin: "30px auto", padding: 20 }}>
-      <div
+    <div style={{ minHeight: "100vh", background: "#eef3f8", color: "#111827" }}>
+      {/* Top Header Bar */}
+      <header
         style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          gap: 12,
-          flexWrap: "wrap",
+          background: "#f8fafc",
+          borderBottom: "1px solid #dbe3ec",
+          padding: "14px 24px",
         }}
       >
-        <div>
-          <Link href="/" style={{ fontSize: 13, color: "#0055cc", textDecoration: "none" }}>
-            ← Home
-          </Link>
-          <h2 style={{ margin: "4px 0" }}>YouTube Hook & Retention Studio</h2>
-        </div>
-
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <SubscribeButton userId={session.user.id} />
-          <button
-            onClick={handleLogout}
-            style={{
-              padding: "8px 14px",
-              cursor: "pointer",
-              borderRadius: 6,
-              border: "1px solid #b8d4ff",
-              background: "#e8f1ff",
-              color: "#0044aa",
-              fontWeight: 500,
-            }}
-          >
-            Logout
-          </button>
-        </div>
-      </div>
-
-      <p style={{ color: "#555" }}>
-        User: {session.user.email}{" "}
-        {remaining !== null && `| Free trial credits left: ${remaining}`}
-      </p>
-
-      <form
-        onSubmit={handleAnalyze}
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          gap: 12,
-          background: "#fff",
-          padding: 20,
-          borderRadius: 8,
-          border: "1px solid #e5e5e5",
-        }}
-      >
-        <input
-          type="text"
-          value={niche}
-          onChange={(e) => setNiche(e.target.value)}
-          placeholder="Channel Niche (e.g., Finance, Gaming, Education)"
-          style={{ padding: 10, borderRadius: 6, border: "1px solid #ccc" }}
-        />
-        <textarea
-          rows={8}
-          required
-          value={script}
-          onChange={(e) => setScript(e.target.value)}
-          placeholder="Paste your video script, bullet points, or rough transcript here (max 15,000 chars)..."
-          style={{ padding: 10, borderRadius: 6, border: "1px solid #ccc" }}
-        />
-        <button
-          type="submit"
-          disabled={loading}
+        <div
           style={{
-            padding: 12,
-            cursor: "pointer",
-            background: "#0055cc",
-            color: "#fff",
-            border: "none",
-            borderRadius: 6,
-            fontWeight: 600,
+            maxWidth: 1120,
+            margin: "0 auto",
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            gap: 16,
+            flexWrap: "wrap",
           }}
         >
-          {loading ? "Analyzing script..." : "Analyze Script"}
-        </button>
-      </form>
+          <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
+            <Link
+              href="/"
+              style={{
+                padding: "8px 14px",
+                background: "#1d4ed8",
+                color: "#fff",
+                textDecoration: "none",
+                borderRadius: 8,
+                fontSize: 14,
+                fontWeight: 600,
+              }}
+            >
+              ← Home
+            </Link>
+            <h2 style={{ margin: 0, fontSize: "1.2rem", fontWeight: 700 }}>
+              YouTube Hook & Retention Studio
+            </h2>
+          </div>
 
-      {error && <p style={{ color: "crimson", marginTop: 14 }}>{error}</p>}
+          <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+            <span style={{ fontSize: 13.5, color: "#374151" }}>
+              User: {session.user.email}
+              {remaining !== null && ` | Free trial credits left: ${remaining}`}
+            </span>
+            <button
+              onClick={handleLogout}
+              style={{
+                padding: "8px 16px",
+                cursor: "pointer",
+                borderRadius: 8,
+                border: "1px solid #1d4ed8",
+                background: "#1d4ed8",
+                color: "#fff",
+                fontWeight: 600,
+                fontSize: 14,
+              }}
+            >
+              Logout
+            </button>
+          </div>
+        </div>
+      </header>
 
-      {result && (
-        <section
+      {/* Main Two-Column Content */}
+      <main style={{ maxWidth: 1120, margin: "28px auto", padding: "0 20px 32px" }}>
+        <div
           style={{
-            marginTop: 24,
-            background: "#fff",
-            padding: 20,
-            borderRadius: 8,
-            border: "1px solid #e5e5e5",
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
+            gap: 24,
+            alignItems: "start",
           }}
         >
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              flexWrap: "wrap",
-              gap: 10,
-            }}
-          >
-            <h3 style={{ margin: 0 }}>Hook Score: {result.hook_score}/100</h3>
-            {reportId && (
-              <Link href={`/report/${reportId}`} style={{ color: "#0055cc", fontWeight: 600 }}>
-                Shareable Report Link →
-              </Link>
+          {/* Left Column: Script Analyzer */}
+          <div style={{ gridColumn: "span 2" }}>
+            <form
+              onSubmit={handleAnalyze}
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: 14,
+                background: "#fff",
+                padding: 24,
+                borderRadius: 12,
+                border: "1px solid #e2e8f0",
+                boxShadow: "0 2px 10px rgba(15, 23, 42, 0.04)",
+              }}
+            >
+              <div style={{ fontSize: 15, fontWeight: 600, color: "#111827" }}>
+                User: {session.user.email}
+              </div>
+
+              <input
+                type="text"
+                value={niche}
+                onChange={(e) => setNiche(e.target.value)}
+                placeholder="Channel Niche (e.g., Finance, Gaming, Education)"
+                style={{
+                  padding: "11px 13px",
+                  borderRadius: 8,
+                  border: "1px solid #cbd5e1",
+                  fontSize: 14,
+                }}
+              />
+
+              <textarea
+                rows={9}
+                required
+                value={script}
+                onChange={(e) => setScript(e.target.value)}
+                placeholder="Paste your video script, bullet points, or rough transcript here (max 15,000 chars)..."
+                style={{
+                  padding: "12px 13px",
+                  borderRadius: 8,
+                  border: "1px solid #cbd5e1",
+                  fontSize: 14,
+                  resize: "vertical",
+                }}
+              />
+
+              <button
+                type="submit"
+                disabled={loading}
+                style={{
+                  padding: "12px 16px",
+                  cursor: "pointer",
+                  background: "#1d4ed8",
+                  color: "#fff",
+                  border: "none",
+                  borderRadius: 8,
+                  fontWeight: 600,
+                  fontSize: 15,
+                }}
+              >
+                {loading ? "Analyzing script..." : "Analyze Script"}
+              </button>
+            </form>
+
+            {error && <p style={{ color: "crimson", marginTop: 14 }}>{error}</p>}
+
+            {result && (
+              <section
+                style={{
+                  marginTop: 24,
+                  background: "#fff",
+                  padding: 22,
+                  borderRadius: 12,
+                  border: "1px solid #e2e8f0",
+                }}
+              >
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    flexWrap: "wrap",
+                    gap: 10,
+                  }}
+                >
+                  <h3 style={{ margin: 0 }}>Hook Score: {result.hook_score}/100</h3>
+                  {reportId && (
+                    <Link
+                      href={`/report/${reportId}`}
+                      style={{ color: "#1d4ed8", fontWeight: 600 }}
+                    >
+                      Shareable Report Link →
+                    </Link>
+                  )}
+                </div>
+
+                <h4>Drop-Off Risks (First 30 Sec)</h4>
+                <ul>
+                  {(result.drop_off_risks || []).map((item, i) => (
+                    <li key={i}>{item}</li>
+                  ))}
+                </ul>
+
+                <h4>Rewritten Hooks</h4>
+                <ul>
+                  {(result.rewritten_hooks || []).map((h, i) => (
+                    <li key={i}>
+                      <strong>{h.style}:</strong> {h.hook}
+                    </li>
+                  ))}
+                </ul>
+
+                <h4>Title Ideas</h4>
+                <ul>
+                  {(result.title_ideas || []).map((t, i) => (
+                    <li key={i}>{t}</li>
+                  ))}
+                </ul>
+
+                <h4>Shorts Clips Ideas</h4>
+                <ul>
+                  {(result.shorts_clips || []).map((c, i) => (
+                    <li key={i}>
+                      <strong>{c.clip_title}:</strong> {c.lines} <em>({c.caption})</em>
+                    </li>
+                  ))}
+                </ul>
+              </section>
             )}
           </div>
 
-          <h4>Drop-Off Risks (First 30 Sec)</h4>
-          <ul>
-            {(result.drop_off_risks || []).map((item, i) => (
-              <li key={i}>{item}</li>
-            ))}
-          </ul>
-
-          <h4>Rewritten Hooks</h4>
-          <ul>
-            {(result.rewritten_hooks || []).map((h, i) => (
-              <li key={i}>
-                <strong>{h.style}:</strong> {h.hook}
-              </li>
-            ))}
-          </ul>
-
-          <h4>Title Ideas</h4>
-          <ul>
-            {(result.title_ideas || []).map((t, i) => (
-              <li key={i}>{t}</li>
-            ))}
-          </ul>
-
-          <h4>Shorts Clips Ideas</h4>
-          <ul>
-            {(result.shorts_clips || []).map((c, i) => (
-              <li key={i}>
-                <strong>{c.clip_title}:</strong> {c.lines} <em>({c.caption})</em>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-    </main>
+          {/* Right Sidebar: Plans Card */}
+          <aside
+            style={{
+              background: "#fff",
+              padding: 20,
+              borderRadius: 12,
+              border: "1px solid #e2e8f0",
+              boxShadow: "0 2px 10px rgba(15, 23, 42, 0.04)",
+            }}
+          >
+            <SubscribeButton userId={session.user.id} />
+          </aside>
+        </div>
+      </main>
+    </div>
   );
 }
