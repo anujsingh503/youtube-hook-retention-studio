@@ -12,6 +12,9 @@ export default function ContactPage() {
 
       <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-6 space-y-3 text-slate-300">
         <p>
+          <span className="text-white font-semibold"><b>Founder :</b></span> <b>Anuj Kumar Singh</b>
+        </p>
+        <p>
           <span className="text-white font-semibold">Business Name:</span> YouTube Hook & Retention Studio
         </p>
         <p>
@@ -21,7 +24,7 @@ export default function ContactPage() {
           <span className="text-white font-semibold">Support Phone No:</span> 9650304292
         </p>
         <p>
-          <span className="text-white font-semibold">Operating Address:</span> Delhi,India
+          <span className="text-white font-semibold">Operating Address:</span> Delhi, India
         </p>
         <p>
           <span className="text-white font-semibold">Response Time:</span> Within 24–48 business hours

@@ -142,13 +142,13 @@ export default function DashboardPage() {
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
+            gridTemplateColumns: "minmax(0, 1.75fr) minmax(300px, 1fr)",
             gap: 24,
             alignItems: "start",
           }}
         >
           {/* Left Column: Script Analyzer */}
-          <div style={{ gridColumn: "span 2" }}>
+          <div style={{ display: "flex", flexDirection: "column" }}>
             <form
               onSubmit={handleAnalyze}
               style={{
@@ -156,7 +156,7 @@ export default function DashboardPage() {
                 flexDirection: "column",
                 gap: 14,
                 background: "#fff",
-                padding: 24,
+                padding: 20,
                 borderRadius: 12,
                 border: "1px solid #e2e8f0",
                 boxShadow: "0 2px 10px rgba(15, 23, 42, 0.04)",
@@ -180,7 +180,7 @@ export default function DashboardPage() {
               />
 
               <textarea
-                rows={9}
+                rows={11}
                 required
                 value={script}
                 onChange={(e) => setScript(e.target.value)}
@@ -279,17 +279,21 @@ export default function DashboardPage() {
             )}
           </div>
 
-          {/* Right Sidebar: Plans Card */}
+          {/* Right Sidebar: Equal-Height Plans Card */}
           <aside
             style={{
               background: "#fff",
-              padding: 20,
+              padding: "21px 18px",
               borderRadius: 12,
               border: "1px solid #e2e8f0",
               boxShadow: "0 2px 10px rgba(15, 23, 42, 0.04)",
+              alignSelf: "start",
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "space-between",
             }}
           >
-            <SubscribeButton userId={session.user.id} />
+            <SubscribeButton userId={session.user.id} userEmail={session.user.email} />
           </aside>
         </div>
       </main>
